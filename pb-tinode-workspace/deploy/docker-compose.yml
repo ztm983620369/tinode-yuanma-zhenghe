@@ -1,0 +1,111 @@
+version: "3.9"
+
+x-proxy-env: &proxy_env
+  HTTP_PROXY: ${HTTP_PROXY:-}
+  HTTPS_PROXY: ${HTTPS_PROXY:-}
+  ALL_PROXY: ${ALL_PROXY:-}
+  NO_PROXY: ${NO_PROXY:-127.0.0.1,localhost,::1},pb,postgres
+
+services:
+  postgres:
+    image: postgres:15.2
+    container_name: pb_tinode_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: tinode
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tinode"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    networks:
+      - backend
+
+  pb:
+    build:
+      context: ..
+      dockerfile: deploy/pb/Dockerfile
+      args:
+        GOPROXY: ${GOPROXY:-https://proxy.golang.org,direct}
+        HTTP_PROXY: ${HTTP_PROXY:-}
+        HTTPS_PROXY: ${HTTPS_PROXY:-}
+        ALL_PROXY: ${ALL_PROXY:-}
+        NO_PROXY: ${NO_PROXY:-127.0.0.1,localhost,::1},pb,postgres
+    container_name: pb_tinode_pocketbase
+    restart: unless-stopped
+    environment:
+      <<: *proxy_env
+      TINODE_REST_KEY: ${TINODE_REST_KEY:?set in deploy/.env or env}
+      # Tinode gRPC MessageLoop endpoint for the control-plane (recommended).
+      # Uses the same env var name as the single-node scripts for consistency.
+      TINODE_GRPC_ADDR: ${TINODE_GRPC_ADDR:-tinode:16060}
+      # Optional hard boundary: only allow specific PocketBase auth collections to authenticate to Tinode.
+      # Use names (recommended) or ids, comma-separated.
+      TINODE_ALLOWED_AUTH_COLLECTIONS: ${TINODE_ALLOWED_AUTH_COLLECTIONS:-users}
+    volumes:
+      - pocketbase_data:/pb/pb_data
+    expose:
+      - "8090"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8090/api/health | grep -q '\"status\"'"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    networks:
+      - backend
+
+  pb-public:
+    image: nginx:1.27-alpine
+    container_name: pb_tinode_pocketbase_public
+    restart: unless-stopped
+    depends_on:
+      pb:
+        condition: service_healthy
+    environment:
+      <<: *proxy_env
+    ports:
+      - "${PB_HTTP_PORT:-8090}:80"
+    volumes:
+      - ./nginx/pocketbase.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - backend
+      - public
+
+  tinode:
+    build:
+      context: ..
+      dockerfile: deploy/tinode/Dockerfile
+    container_name: pb_tinode_tinode
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      pb:
+        condition: service_healthy
+    environment:
+      <<: *proxy_env
+      STORE_USE_ADAPTER: postgres
+      WAIT_FOR: postgres:5432
+      POSTGRES_DSN: postgresql://postgres:postgres@postgres:5432/tinode?sslmode=disable&connect_timeout=10
+      SAMPLE_DATA: ""
+      PB_REST_AUTH_URL: http://pb:8090/_tinode/?key=${TINODE_REST_KEY}
+    ports:
+      - "${TINODE_HTTP_PORT:-6060}:6060"
+    networks:
+      - backend
+      - public
+
+networks:
+  backend:
+    name: pb_tinode_backend
+  public:
+    name: pb_tinode_public
+
+volumes:
+  postgres_data:
+    name: pb_tinode_postgres_data
+  pocketbase_data:
+    name: pb_tinode_pocketbase_data

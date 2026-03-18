@@ -1,0 +1,128 @@
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/container"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <include layout="@layout/date_bubble" />
+
+    <FrameLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingBottom="4dp">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/avatar"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:layout_gravity="bottom"
+            android:layout_marginBottom="12dp"
+            android:contentDescription="@string/avatar"
+            app:strokeColor="@android:color/transparent"
+            app:shapeAppearanceOverlay="@style/roundImageView"
+            tools:src="@drawable/ic_person_circle" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clickable="false"
+            android:focusable="false"
+            android:orientation="vertical"
+            android:paddingStart="0dp"
+            android:paddingEnd="4dp"
+            android:layout_marginStart="30dp">
+
+            <LinearLayout
+                android:id="@+id/messageBubble"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/chat_bubble_left"
+                android:backgroundTint="@color/colorMessageBubbleOther"
+                android:backgroundTintMode="multiply"
+                android:elevation="@dimen/chat_bubble_elevation"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/chat_bubble_tip_space"
+                android:paddingTop="@dimen/chat_bubble_padding_vertical"
+                android:paddingEnd="@dimen/chat_bubble_padding_horizontal"
+                android:paddingBottom="@dimen/chat_bubble_padding_vertical">
+
+                <co.tinode.tindroid.widgets.DynamicTextView
+                    android:id="@+id/messageText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:clickable="false"
+                    android:focusable="false"
+                    android:maxWidth="270dp"
+                    android:minWidth="84dp"
+                    android:textColor="?android:textColorPrimary"
+                    tools:ignore="RtlSymmetry"
+                    tools:text="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua." />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end">
+                    <TextView
+                        android:id="@+id/messageEdited"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingLeft="4sp"
+                        android:paddingRight="4sp"
+                        android:text="@string/edited"
+                        android:textColor="?android:textColorSecondary"
+                        android:textSize="11sp"
+                        android:textStyle="italic"
+                        android:visibility="gone"
+                        tools:ignore="SmallSp" />
+
+                    <TextView
+                        android:id="@+id/messageMeta"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="end"
+                        android:clickable="false"
+                        android:focusable="false"
+                        android:paddingStart="2dp"
+                        android:textColor="?android:attr/textColorSecondary"
+                        android:textSize="11sp"
+                        android:visibility="gone"
+                        tools:ignore="SmallSp"
+                        tools:text="Jun 11 22:17" />
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/userName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingStart="10dp"
+                android:textColor="?android:textColorSecondary"
+                android:textSize="12sp"
+                tools:ignore="RtlSymmetry"
+                tools:text="John Doe" />
+
+        </LinearLayout>
+
+        <View
+            android:id="@+id/selected"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/colorMessageSelected"
+            android:clickable="false"
+            android:focusable="false" />
+
+        <!-- This is a hack. If this view is removed, the @+id/selected does not show -->
+        <View
+            android:id="@+id/overlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="?android:selectableItemBackground"
+            android:clickable="false"
+            android:focusable="false" />
+    </FrameLayout>
+</LinearLayout>

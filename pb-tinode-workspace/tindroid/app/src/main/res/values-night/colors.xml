@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorMessageBubbleMine">#FF2F6B1E</color>
+    <color name="colorMessageBubbleMineFlashing">#FF255717</color>
+    <color name="colorMessageBubbleMineFlashingLight">#FF3A8125</color>
+    <color name="colorMessageBubbleOther">#FF2C2C2C</color>
+    <color name="colorMessageBubbleOtherFlashing">#FF3B3B3B</color>
+    <color name="colorMessageBubbleOtherFlashingLight">#FF454545</color>
+
+    <color name="colorReplyBubble">#10CCCCCC</color>
+    <color name="colorReplyText">#CCCCCC</color>
+
+    <color name="colorNegativeAction">#983220</color>
+    <color name="colorPositiveAction">#326F3E</color>
+    <color name="colorNeutralAction">#555555</color>
+    <color name="colorSwipeChervon">#AAAAAA</color>
+
+    <!-- Audio waveform color -->
+    <color name="waveform">#60CCCCCC</color>
+    <color name="waveformPast">#80FFFFFF</color>
+
+    <color name="colorChipBackground">#263238</color>
+    <color name="colorChipBorder">#546E7A</color>
+
+    <color name="colorListDivider">#666666</color>
+
+    <color name="colorAccent">#00897B</color>
+
+    <color name="colorDanger">#d32f2f</color>
+
+    <color name="colorOffline">#999900</color>
+
+    <color name="colorImagePreviewBg">#333333</color>
+
+    <color name="colorImagePlaceholder">#212121</color>
+    <color name="composerDockBg">#FF1F1F1F</color>
+    <color name="composerInputBg">#FF2A2A2A</color>
+
+    <color name="circularProgressBg">#FF666666</color>
+    <color name="circularProgressFg">#FFCCCCCC</color>
+
+    <color name="colorImageMetaPanel">#80000000</color>
+</resources>
